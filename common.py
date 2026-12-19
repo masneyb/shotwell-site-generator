@@ -7,6 +7,7 @@
 import hashlib
 import logging
 import os
+import re
 
 def add_date_to_stats(stats, date):
     if date is None:
@@ -24,6 +25,18 @@ def add_date_to_stats(stats, date):
 
 def cleanup_event_title(event):
     return event["title"] if event["title"] else "Unnamed %s" % (event["id"])
+
+def strip_default_lang(text):
+    # Shotwell 0.33 stores titles and comments that it reads from XMP metadata with a language
+    # qualifier, such as: lang="x-default" Some title
+    if not text:
+        return text
+
+    stripped, num_subs = re.subn(r'^\s*lang="x-default"\s*', '', text)
+    if num_subs == 0:
+        return text
+
+    return stripped if stripped else None
 
 def get_dir_hash(basename):
     return hashlib.sha1(basename.encode('UTF-8')).hexdigest()[0:2]

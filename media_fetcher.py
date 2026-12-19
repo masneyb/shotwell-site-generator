@@ -10,7 +10,7 @@ import logging
 import os
 import re
 from PIL import Image
-from common import add_date_to_stats, cleanup_event_title, get_dir_hash
+from common import add_date_to_stats, cleanup_event_title, get_dir_hash, strip_default_lang
 from media_thumbnailer import ThumbnailType
 from exiv2_metadata import Exiv2MetadataParser
 
@@ -333,8 +333,8 @@ class Database:
         cursor = self.conn.cursor()
         for row in cursor.execute(qry):
             event = self.__get_event(row["id"], all_media)
-            event["title"] = row["name"]
-            event["comment"] = row["comment"]
+            event["title"] = strip_default_lang(row["name"])
+            event["comment"] = strip_default_lang(row["comment"])
 
             event["primary_source_id"] = row["primary_source_id"]
             if event["primary_source_id"] in all_media["media_by_id"]:
@@ -535,8 +535,8 @@ class Database:
 
         all_artifacts = set([])
 
-        media["title"] = row["title"]
-        media["comment"] = row["comment"]
+        media["title"] = strip_default_lang(row["title"])
+        media["comment"] = strip_default_lang(row["comment"])
         media["filesize"] = row["filesize"]
 
         media["exposure_time"] = row["exposure_time"]
